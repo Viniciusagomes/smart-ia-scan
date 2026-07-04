@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html class="dark" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<meta name="theme-color" content="#0C0B0B"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<title>Smart IA Scan — Entrar</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="assets/tailwind-config.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+  body { background-color:#0C0B0B; color:#FEFAF1; min-height:max(884px,100dvh); }
+  .industrial-input { background-color:#042222; border:none; border-bottom:2px solid #3f493f; transition:border-color .2s ease; }
+  .industrial-input:focus { outline:none; border-bottom-color:#03DE82; box-shadow:none; }
+  .industrial-input::placeholder { color:#9E9D9D; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+<main class="flex-grow flex items-center justify-center p-margin-mobile md:p-margin-desktop relative overflow-hidden">
+  <div class="absolute inset-0 z-0 pointer-events-none opacity-20">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-surface-container via-background to-background"></div>
+  </div>
+  <div class="w-full max-w-md bg-surface-container rounded-lg p-md md:p-lg relative z-10 flex flex-col gap-8 shadow-[0_4px_24px_rgba(0,0,0,0.5)] border border-surface-container-high/50">
+    <header class="flex flex-col items-start gap-4">
+      <div class="text-primary-fixed-dim font-headline-md text-headline-md tracking-tight flex items-center gap-2 mb-2">
+        <span class="material-symbols-outlined text-[32px]">inventory_2</span>
+        <span>Smart IA Scan</span>
+      </div>
+      <h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-text-on-surface">Entrada Inteligente de Estoque</h1>
+      <p class="font-body-md text-body-md text-text-muted">Escaneie notas fiscais e pedidos para lançar produtos automaticamente.</p>
+    </header>
+
+    <form id="login-form" class="flex flex-col gap-6">
+      <div class="flex flex-col gap-1">
+        <label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="email">Email Profissional</label>
+        <input class="industrial-input w-full h-[48px] px-4 font-body-md text-body-md text-text-on-surface" id="email" name="email" placeholder="operador@empresa.com.br" required type="email" autocomplete="username"/>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="password">Senha de Acesso</label>
+        <input class="industrial-input w-full h-[48px] px-4 font-body-md text-body-md text-text-on-surface tracking-widest" id="password" name="password" placeholder="••••••••" required type="password" autocomplete="current-password"/>
+      </div>
+
+      <p id="erro" class="hidden font-label-sm text-label-sm text-error"></p>
+
+      <div class="flex flex-col gap-4 mt-2">
+        <button id="btn-entrar" class="w-full h-[48px] bg-[#006D31] hover:bg-primary-container/90 text-[#FEFAF1] font-headline-md text-body-md rounded transition-colors duration-200 flex items-center justify-center gap-2 disabled:opacity-60" type="submit">
+          <span id="btn-label">Acessar sistema</span>
+          <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="mt-4 text-center">
+      <span class="font-label-sm text-label-sm text-text-muted">Problemas com o acesso? Fale com o supervisor.</span>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+  import { supabase } from "./assets/supabase.js";
+
+  // Se já estiver logado, vai direto pro dashboard.
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session) window.location.replace("dashboard.html");
+
+  const form = document.getElementById("login-form");
+  const erro = document.getElementById("erro");
+  const btn = document.getElementById("btn-entrar");
+  const btnLabel = document.getElementById("btn-label");
+
+  function mostrarErro(msg) {
+    erro.textContent = msg;
+    erro.classList.remove("hidden");
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    erro.classList.add("hidden");
+    btn.disabled = true;
+    btnLabel.textContent = "Entrando...";
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      mostrarErro(error.message === "Invalid login credentials"
+        ? "Email ou senha inválidos." : error.message);
+      btn.disabled = false;
+      btnLabel.textContent = "Acessar sistema";
+      return;
+    }
+    window.location.replace("dashboard.html");
+  });
+</script>
+</body>
+</html>

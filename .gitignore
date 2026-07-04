@@ -1,0 +1,7 @@
+# Nada sensível deve entrar no repositório (é público no GitHub Pages).
+# Os segredos (token Tiny, chave da IA) ficam só no Supabase, nunca aqui.
+.env
+.env.*
+*.local
+.DS_Store
+Thumbs.db
